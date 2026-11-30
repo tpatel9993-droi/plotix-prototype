@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BhuRakshak Odisha · Land mutation alerts (prototype)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F3B2D'/%3E%3Cpath d='M16 5l9 4v7c0 6-4 10-9 11-5-1-9-5-9-11V9z' fill='%23E8B54A'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1B2620;--mute:#5F6E66;--bg:#F5F2EA;--card:#fff;--line:#E2DDD0;--g:#1F3B2D;--g2:#2F5D45;--gold:#E8B54A;--gold2:#FFF4D9;--red:#C8402F;--red2:#FDE7E2;--amb:#B7791F;--amb2:#FEF3D7;--ok:#2E8B57;--ok2:#E2F4E9;--blue:#2F6FB0;--blue2:#E5EFF9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.od{font-family:"Noto Sans Oriya","Noto Sans Odia","Kalinga","Odia Sangam MN",system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px}
+.brand svg{flex:none}.brand small{display:block;font-weight:500;font-size:12px;color:#BFD3C6}
+.brand b{color:var(--gold)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav a{color:#D7E5DC;text-decoration:none;border:1px solid #3E6A52;border-radius:9px;padding:7px 11px;font-size:14px;font-weight:600;flex:none}
+nav a.on{background:var(--gold);color:var(--g);border-color:var(--gold)}
+main{max-width:1240px;margin:0 auto;padding:18px}
+.view{display:none}.view.on{display:block}
+h1{font-size:30px;margin:4px 0 8px;line-height:1.2}h2{font-size:20px;margin:0 0 10px}h3{font-size:16px;margin:0 0 6px}
+.hint{color:var(--mute);margin:0 0 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.split{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+@media(max-width:900px){.g2,.g3,.g4,.split{grid-template-columns:1fr}}
+.kpi b{display:block;font-size:28px;line-height:1.1}.kpi small{color:var(--mute)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:#EEE9DD;white-space:nowrap}
+.hi{background:var(--red2);color:var(--red)}.md{background:var(--amb2);color:var(--amb)}.lo{background:var(--ok2);color:var(--ok)}.bl{background:var(--blue2);color:var(--blue)}
+.btn{border:1px solid #CFC8B6;background:#fff;border-radius:10px;padding:8px 13px;cursor:pointer;font:inherit;font-weight:650;color:var(--ink)}
+.btn.p{background:var(--g);color:#fff;border-color:var(--g)}.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--g)}.btn.r{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}th{color:var(--mute);font-weight:600;font-size:12.5px}
+tr.click{cursor:pointer}tr.click:hover{background:#FBF8F0}tr.sel{background:var(--gold2)}
+.hero{background:linear-gradient(135deg,#1F3B2D,#2F5D45);color:#fff;border-radius:18px;padding:26px;display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.hero p{color:#D9E6DD}.hero .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px}.hero .stat b{font-size:26px;color:var(--gold);display:block}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.steps div::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--g);font-weight:800;margin-bottom:6px}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+svg text{font-family:system-ui,sans-serif}
+.map{width:100%;height:auto;display:block;background:#EFEADC;border-radius:12px}
+.diff{display:grid;grid-template-columns:120px 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+.diff div{padding:7px 9px;border-bottom:1px solid var(--line)}.diff .h{background:#F3EFE4;font-weight:700;color:var(--mute);font-size:12.5px}
+.diff .chg{background:var(--red2);font-weight:700}
+.reasons li{margin:3px 0}.reasons b{color:var(--red)}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:flex;gap:10px;padding:6px 0;font-size:14px}.tl li i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:#C9C2AE}.tl li.done i{background:var(--ok)}.tl li.now i{background:var(--gold);box-shadow:0 0 0 4px var(--gold2)}
+.phone{max-width:340px;margin:0 auto;background:#141A17;border-radius:36px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.screen{background:#0F2A1F;border-radius:26px;color:#fff;padding:18px;min-height:560px;display:flex;flex-direction:column}
+.screen .who{text-align:center;margin:10px 0 14px}.screen .who b{font-size:20px;display:block}.screen .who small{color:#9FC1AE}
+.bubble{background:#1C4231;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px}.bubble small{display:block;color:#A9C9B6;margin-top:3px;font-size:12px}
+.bubble.me{background:var(--gold);color:var(--g);align-self:flex-end}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:12px}
+.keys button{background:#234B38;border:0;color:#fff;border-radius:50%;aspect-ratio:1;font-size:22px;font-weight:700;cursor:pointer}
+.keys button.hl{background:var(--gold);color:var(--g)}
+.doc{background:#FFFEFA;border:1px solid var(--line);border-radius:10px;padding:18px 20px;font-family:Georgia,serif;font-size:14.5px;line-height:1.55}
+.doc h4{text-align:center;margin:0 0 8px;font-family:system-ui;letter-spacing:.5px}
+.bar{height:10px;background:#EEE9DD;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.hbar{display:grid;grid-template-columns:190px 1fr 40px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--g);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50;max-width:360px;display:none}
+label{display:block;font-size:13px;font-weight:650;color:var(--mute);margin:8px 0 4px}
+input,select{width:100%;padding:9px 10px;border:1px solid #CFC8B6;border-radius:9px;font:inherit;background:#fff}
+.land{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;background:#fff}
+.land .ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:20px}
+footer{text-align:center;color:var(--mute);font-size:12.5px;padding:22px}
+.new{animation:flash 1.6s ease}@keyframes flash{0%{background:var(--gold2)}100%{background:transparent}}
+.muted{color:var(--mute)}.small{font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#2F5D45"/><path d="M16 5l9 4v7c0 6-4 10-9 11-5-1-9-5-9-11V9z" fill="#E8B54A"/><path d="M11.5 16.5l3 3 6-6.5" stroke="#1F3B2D" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    <div>Bhu<b>Rakshak</b> <span class="od" style="font-size:16px;color:#E8B54A">ଭୂରକ୍ଷକ</span><small>Land mutation surveillance · Odisha · TX-LAW-02</small></div></div>
+  <nav id="nav">
+    <a href="#home" data-v="home">Overview</a>
+    <a href="#center" data-v="center">Command center</a>
+    <a href="#owner" data-v="owner">Landowner</a>
+    <a href="#ivr" data-v="ivr">Odia IVR call</a>
+    <a href="#objection" data-v="objection">Objection</a>
+    <a href="#insights" data-v="insights">Insights</a>
+  </nav>
+</header>
+
+<main>
+<!-- OVERVIEW -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <span class="pill" style="background:#E8B54A;color:#1F3B2D">SOA TechXpress 2026 · Team Plotix</span>
+      <h1>Know the day your land record changes, not years later.</h1>
+      <p>BhuRakshak watches the land records (Record of Rights) and new mutation cases of every registered plot. When something changes, it scores the risk of fraud, calls the owner in <b>Odia</b>, and helps them file an objection <b>while the notice period is still open</b>.</p>
+      <div class="row" style="margin-top:14px"><a class="btn gold" href="#center">Open command center</a><a class="btn" href="#owner">I am a landowner</a></div>
+    </div>
+    <div class="grid g2">
+      <div class="stat"><b>2 in 3</b>civil cases in India are about land and property (DAKSH)</div>
+      <div class="stat"><b>83%+</b>of Odisha's people live in rural areas (Census 2011)</div>
+      <div class="stat"><b>93%</b>of Odisha's 48.7 lakh farm holdings are small or marginal (Agri Census 2015-16)</div>
+      <div class="stat"><b>0</b>alerts a landowner gets today when their record changes</div>
+    </div>
+  </div>
+  <h2 style="margin-top:20px">How it works</h2>
+  <div class="steps">
+    <div><h3>Register a plot</h3><span class="small muted">Owner, family or a CSC/PACS volunteer adds Khata and Plot numbers and a phone number.</span></div>
+    <div><h3>Watch every night</h3><span class="small muted">The record and new mutation cases for that plot are compared with yesterday's copy.</span></div>
+    <div><h3>Score the change</h3><span class="small muted">Explainable rules: no registered deed, applicant not an heir, land class changed, repeat changes…</span></div>
+    <div><h3>Call in Odia</h3><span class="small muted">An IVR call any phone can take: press 1 if you know about it, 2 to object.</span></div>
+    <div><h3>Object in time</h3><span class="small muted">A ready objection draft, the notice deadline, documents to carry and the legal-aid helpline.</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>For landowners</h3><p class="small muted" style="margin:0">No smartphone needed. Alerts by voice call and SMS in Odia, one card per plot, and a draft objection ready to sign.</p></div>
+    <div class="card"><h3>For the Tahasil / DLSA desk</h3><p class="small muted" style="margin:0">A command center with every flagged change on a map, ranked by risk, with the reasons shown and an audit trail.</p></div>
+    <div class="card"><h3>Built to be fair</h3><p class="small muted" style="margin:0">Decision support only: the Tahasildar decides. Every score shows why. Genuine inheritance with documents is marked low risk.</p></div>
+  </div>
+</section>
+
+<!-- COMMAND CENTER -->
+<section class="view" id="v-center">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <div><h2 style="margin:0">Command center · Khordha district</h2><p class="hint" style="margin:2px 0 0">Changes detected in watched plots. Click a row or a map pin.</p></div>
+    <div class="row"><select id="fRisk" style="width:auto"><option value="all">All risk levels</option><option value="hi">High risk</option><option value="md">Medium</option><option value="lo">Low</option></select>
+      <button class="btn p" id="syncBtn">▶ Run tonight's record sync</button></div>
+  </div>
+  <div class="grid g4" id="kpis" style="margin-bottom:14px"></div>
+  <div class="split">
+    <div class="card"><svg id="map" class="map" viewBox="0 0 640 430" aria-label="Schematic map of Khordha district tahasils with flagged plots"></svg>
+      <div class="row small muted" style="margin-top:8px"><span class="pill hi">High</span><span class="pill md">Medium</span><span class="pill lo">Low</span><span>Schematic map of tahasils, not to scale</span></div></div>
+    <div class="card" id="detail"></div>
+  </div>
+  <div class="card" style="margin-top:14px;overflow-x:auto"><table><thead><tr><th>Risk</th><th>Plot</th><th>Recorded owner</th><th>What changed</th><th>Detected</th><th>Notice ends</th><th>Status</th></tr></thead><tbody id="alertRows"></tbody></table></div>
+</section>
+
+<!-- LANDOWNER -->
+<section class="view" id="v-owner">
+  <div class="grid g2">
+    <div class="card">
+      <h2>My plots · <span id="ownerName">Sabitri Behera</span></h2>
+      <div id="myPlots"></div>
+      <p class="small muted">Family members can be added as second contacts, so an alert reaches someone even if the owner is old or away.</p>
+    </div>
+    <div class="card">
+      <h2>Protect a plot</h2>
+      <p class="hint">Takes one minute at a Common Service Centre, PACS or Gram Panchayat office. The details are the ones printed on the ROR (Khatiyan).</p>
+      <div class="grid g2" style="gap:0 12px">
+        <div><label for="oName">Owner name</label><input id="oName" value="Sabitri Behera"></div>
+        <div><label for="oPhone">Mobile (any phone)</label><input id="oPhone" value="98610 4 4217"></div>
+        <div><label for="oTah">Tahasil</label><select id="oTah"></select></div>
+        <div><label for="oVil">Village (Mouza)</label><input id="oVil" value="Gangapada"></div>
+        <div><label for="oKhata">Khata no.</label><input id="oKhata" value="212"></div>
+        <div><label for="oPlot">Plot no.</label><input id="oPlot" value="1147"></div>
+      </div>
+      <label for="oLang">Alert language</label><select id="oLang"><option>Odia voice call + SMS</option><option>English SMS</option></select>
+      <div class="row" style="margin-top:12px"><button class="btn p" id="addPlot">Start watching this plot</button><span class="small muted" id="addMsg"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- IVR -->
+<section class="view" id="v-ivr">
+  <div class="grid g2">
+    <div class="phone"><div class="screen" id="screen"></div></div>
+    <div class="card">
+      <h2>Odia IVR alert call</h2>
+      <p class="hint">Works on any phone, no app or reading needed. The call repeats once if unanswered and an SMS follows. Odia lines are shown with the English meaning.</p>
+      <ol id="script" class="small" style="padding-left:18px;margin:0"></ol>
+      <div class="row" style="margin-top:12px"><button class="btn p" id="callBtn">📞 Place the alert call</button><button class="btn" id="smsBtn">Show the SMS</button></div>
+      <div id="sms" style="display:none;margin-top:12px" class="card"></div>
+      <p class="small muted" style="margin-top:12px">Odia script in this demo is a draft for review by a native speaker before any pilot.</p>
+    </div>
+  </div>
+</section>
+
+<!-- OBJECTION -->
+<section class="view" id="v-objection">
+  <div class="split">
+    <div class="card"><h2>Objection draft</h2><p class="hint">Filled from the record change and the owner's call. Print, sign and submit at the Tahasil office (or e-file where available).</p><div class="doc" id="draft"></div>
+      <div class="row" style="margin-top:12px"><button class="btn p" onclick="window.print()">🖨 Print draft</button><button class="btn" id="markFiled">Mark as submitted</button></div></div>
+    <div>
+      <div class="card" style="margin-bottom:14px"><h2>Deadline</h2><div id="deadline"></div></div>
+      <div class="card" style="margin-bottom:14px"><h2>Carry these documents</h2><ul class="small" style="margin:0;padding-left:18px"><li>Your latest ROR (Khatiyan) copy, free from Bhulekh</li><li>Aadhaar or voter ID</li><li>Any sale deed, gift deed or will you hold for the plot</li><li>The alert SMS reference number</li></ul></div>
+      <div class="card"><h2>Free legal help</h2><p class="small" style="margin:0 0 8px">District Legal Services Authority (DLSA) gives free legal aid to SC/ST, women, and low-income families. National legal-aid helpline: <b>15100</b>.</p><button class="btn gold" id="dlsaBtn">Request a legal-aid volunteer</button><div class="small muted" id="dlsaMsg" style="margin-top:6px"></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Case timeline</h2><ul class="tl" id="timeline"></ul></div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="view" id="v-insights">
+  <div class="grid g4" id="ikpis" style="margin-bottom:14px"></div>
+  <div class="grid g2">
+    <div class="card"><h2>Why changes were flagged</h2><div id="byReason"></div></div>
+    <div class="card"><h2>Flagged changes by tahasil</h2><div id="byTah"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Today vs BhuRakshak</h2>
+    <table><thead><tr><th></th><th>Today</th><th>With BhuRakshak</th></tr></thead><tbody>
+      <tr><td>Owner learns of a change</td><td>By chance: a visit to the field, a bank loan, a neighbour</td><td><b>Within a day</b> of the record sync, by an Odia call</td></tr>
+      <tr><td>Time left to object</td><td>Usually none: the mutation is already final</td><td><b>Most of the notice period</b>, with a dated countdown</td></tr>
+      <tr><td>Route to fix it</td><td>Civil suit or appeal, with a lawyer</td><td>Objection at the Tahasil before the order, free legal aid</td></tr>
+      <tr><td>For officials</td><td>No view of risky patterns</td><td>Ranked alerts, reasons, repeat-applicant patterns, audit log</td></tr>
+    </tbody></table>
+    <p class="small muted" style="margin:10px 0 0">All plots, names and changes in this prototype are simulated. Real deployment would read Bhulekh records and mutation case lists with the Revenue Department's permission.</p>
+  </div>
+</section>
+</main>
+<footer>BhuRakshak prototype · Team Plotix, ITER, SOA · SOA TechXpress 2026 (TX-LAW-02) · simulated data, decision support only</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const TODAY=new Date(2026,11,4);
+const fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const TAH={bbsr:{n:'Bhubaneswar',x:385,y:150},jat:{n:'Jatni',x:290,y:225},khd:{n:'Khordha',x:190,y:175},bal:{n:'Balianta',x:495,y:120},bol:{n:'Bolagarh',x:110,y:265},tan:{n:'Tangi',x:250,y:335},ban:{n:'Banapur',x:150,y:375},beg:{n:'Begunia',x:95,y:150}};
+const POLY={beg:'40,90 150,70 175,140 120,205 45,190',khd:'150,70 255,95 265,190 175,215 120,205 175,140',bbsr:'255,95 400,70 455,130 425,215 330,205 265,190',bal:'400,70 560,60 600,150 520,200 455,130',jat:'265,190 330,205 425,215 395,280 280,285 225,250 175,215',bol:'45,190 120,205 175,215 225,250 200,320 70,320',tan:'225,250 280,285 395,280 360,380 230,395 200,320',ban:'70,320 200,320 230,395 175,420 60,405'};
+// Rules: explainable weights
+const RULES={nodeed:['No registered deed number in the mutation',35],notheir:['Applicant is not a recorded co-sharer or heir',15],elder:['Recorded owner is 70+ or lives away',10],kisam:['Land class (kisam) changed',15],area:['Area reduced or plot split',10],repeat:['Another change on this Khata in the last 90 days',10],fast:['Case filed and listed within 7 days',10],noticeMissed:['Owner phone not on the notice',5],heirsOk:['Succession with death certificate, all heirs agree',-25],deedOk:['Registered sale deed found and matches',-25]};
+const score=rs=>Math.max(5,Math.min(100,rs.reduce((s,r)=>s+RULES[r][1],15)));
+const band=s=>s>=60?'hi':s>=35?'md':'lo';
+const BANDN={hi:'High',md:'Medium',lo:'Low'};
+let N=0;
+function mk(o){const sc=score(o.r);return Object.assign({id:'BR-'+(4100+(++N)),status:'Alerted',ivr:null},o,{score:sc,band:band(sc),notice:addDays(o.det,o.win||15-o.ago)})}
+const D=(n)=>addDays(TODAY,-n);
+let A=[
+ mk({tah:'khd',vil:'Gangapada',khata:'212',plot:'1147',owner:'Sabitri Behera',age:72,what:'Owner name change (mutation case filed)',field:'Owner',before:'Sabitri Behera',after:'Ramakanta Sahu',applicant:'Ramakanta Sahu',stage:'Pending case',det:D(1),ago:1,r:['nodeed','notheir','elder','noticeMissed'],dx:-10,dy:8}),
+ mk({tah:'bbsr',vil:'Pahala',khata:'88',plot:'402/1',owner:'Dukhishyam Nayak',age:66,what:'Plot split, part transferred',field:'Area',before:'0.540 acre',after:'0.210 acre',applicant:'Kalinga Realcon (P) Ltd',stage:'Pending case',det:D(2),ago:2,r:['nodeed','area','repeat','fast'],dx:12,dy:-6}),
+ mk({tah:'jat',vil:'Haripur',khata:'301',plot:'778',owner:'Kuni Majhi',age:58,what:'Land class changed',field:'Kisam',before:'Sarada (paddy) ',after:'Gharabari (homestead)',applicant:'Bikram Pradhan',stage:'Order passed',det:D(3),ago:3,r:['kisam','notheir','fast'],dx:-14,dy:-10}),
+ mk({tah:'bal',vil:'Benupur',khata:'45',plot:'219',owner:'Late Hari Swain',age:0,what:'Succession to heirs',field:'Owner',before:'Hari Swain',after:'Mina Swain, Ajit Swain',applicant:'Mina Swain (widow)',stage:'Pending case',det:D(1),ago:1,r:['heirsOk'],dx:6,dy:10}),
+ mk({tah:'tan',vil:'Bajapur',khata:'130',plot:'1503',owner:'Purna Chandra Das',age:81,what:'Owner name change',field:'Owner',before:'Purna Chandra Das',after:'Sushant Mohanty',applicant:'Sushant Mohanty',stage:'Pending case',det:D(4),ago:4,r:['nodeed','notheir','elder'],dx:-8,dy:-4}),
+ mk({tah:'bol',vil:'Kaipadar',khata:'67',plot:'90',owner:'Laxmi Pradhan',age:44,what:'Sale mutation',field:'Owner',before:'Laxmi Pradhan',after:'Bijay Jena',applicant:'Bijay Jena',stage:'Pending case',det:D(2),ago:2,r:['deedOk'],dx:10,dy:6}),
+ mk({tah:'bbsr',vil:'Daruthenga',khata:'19',plot:'56',owner:'Gopinath Barik',age:74,what:'Owner name change',field:'Owner',before:'Gopinath Barik',after:'Kalinga Realcon (P) Ltd',applicant:'Kalinga Realcon (P) Ltd',stage:'Pending case',det:D(0),ago:0,r:['nodeed','notheir','elder','fast'],dx:-18,dy:14}),
+ mk({tah:'khd',vil:'Kaimatia',khata:'402',plot:'2210',owner:'Sarojini Naik',age:63,what:'Area reduced',field:'Area',before:'1.120 acre',after:'0.860 acre',applicant:'Survey correction',stage:'Order passed',det:D(5),ago:5,r:['area'],dx:14,dy:12}),
+ mk({tah:'ban',vil:'Balugaon Rd',khata:'77',plot:'615',owner:'Arjun Behera',age:52,what:'Owner name change',field:'Owner',before:'Arjun Behera',after:'Pramod Behera',applicant:'Pramod Behera (brother)',stage:'Pending case',det:D(3),ago:3,r:['nodeed','repeat'],dx:0,dy:0}),
+ mk({tah:'jat',vil:'Bhubanpur',khata:'15',plot:'333',owner:'Rasmita Sethi',age:39,what:'Gift mutation',field:'Owner',before:'Rasmita Sethi',after:'Pinky Sethi',applicant:'Rasmita Sethi',stage:'Pending case',det:D(6),ago:6,r:['deedOk'],dx:16,dy:10}),
+ mk({tah:'beg',vil:'Haldia',khata:'209',plot:'1180',owner:'Krushna Mallick',age:77,what:'Land class changed',field:'Kisam',before:'Pala (upland crop)',after:'Commercial',applicant:'Shree Jagannath Traders',stage:'Pending case',det:D(2),ago:2,r:['kisam','notheir','elder'],dx:0,dy:0}),
+ mk({tah:'tan',vil:'Gambharimunda',khata:'58',plot:'480',owner:'Basanti Das',age:61,what:'Succession to heirs',field:'Owner',before:'Late Rabi Das',after:'Basanti Das and 2 others',applicant:'Basanti Das',stage:'Order passed',det:D(7),ago:7,r:['heirsOk'],dx:14,dy:-12})
+];
+A[6].status='Owner objected';A[7].status='Verified OK';A[9].status='Verified OK';A[5].status='Verified OK';A[3].status='Verified OK';A[11].status='Verified OK';
+const QUEUE=[
+ {tah:'bbsr',vil:'Pahala',khata:'88',plot:'402/2',owner:'Dukhishyam Nayak',age:66,what:'Second part of the same plot transferred',field:'Area',before:'0.330 acre',after:'0.000 acre',applicant:'Kalinga Realcon (P) Ltd',stage:'Pending case',ago:0,r:['nodeed','area','repeat','fast','elder'],dx:24,dy:4},
+ {tah:'bal',vil:'Chandaka',khata:'141',plot:'902',owner:'Jayanti Sahoo',age:47,what:'Sale mutation',field:'Owner',before:'Jayanti Sahoo',after:'Debasis Rout',applicant:'Debasis Rout',stage:'Pending case',ago:0,r:['deedOk'],dx:-16,dy:-12},
+ {tah:'khd',vil:'Tapanga',khata:'318',plot:'1660',owner:'Bhagaban Muduli',age:83,what:'Owner name change',field:'Owner',before:'Bhagaban Muduli',after:'Niranjan Swain',applicant:'Niranjan Swain',stage:'Pending case',ago:0,r:['nodeed','notheir','elder','noticeMissed'],dx:22,dy:-16}
+];
+let sel=A[0].id, cur=A[0];
+const byId=id=>A.find(a=>a.id===id);
+function toast(t){const e=$('toast');e.innerHTML=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+function daysLeft(a){return Math.max(0,Math.round((a.notice-TODAY)/864e5))}
+// ---------- command center
+function kpis(){const k=[[A.length,'plot changes this week'],[A.filter(a=>a.band==='hi').length,'high-risk changes'],[A.filter(a=>a.ivr).length+A.filter(a=>a.status!=='Alerted').length,'owners reached by call'],[A.filter(a=>a.status==='Owner objected'||a.status==='Objection filed').length,'objections before an order']];
+ $('kpis').innerHTML=k.map(([v,l],i)=>`<div class="card kpi"><b style="color:${i==1?'var(--red)':'var(--g)'}">${v}</b><small>${l}</small></div>`).join('')}
+function map(){let s='';for(const[k,p]of Object.entries(POLY)){const t=TAH[k];s+=`<polygon points="${p}" fill="#E4DCC6" stroke="#B9AE90" stroke-width="2"/><text x="${t.x}" y="${t.y-26}" font-size="13" font-weight="700" fill="#7C7258" text-anchor="middle">${t.n}</text>`}
+ s+=`<path d="M600,150 Q620,260 560,330 Q520,380 470,400" stroke="#9EC3D6" stroke-width="10" fill="none" opacity=".6"/><text x="560" y="390" font-size="12" fill="#5C8BA3">towards Chilika</text>`;
+ const f=$('fRisk').value;
+ A.filter(a=>f==='all'||a.band===f).forEach(a=>{const t=TAH[a.tah],x=t.x+a.dx,y=t.y+a.dy,c=a.band==='hi'?'#C8402F':a.band==='md'?'#D69E2E':'#2E8B57',on=a.id===sel;
+  s+=`<g class="pin" data-id="${a.id}" style="cursor:pointer">${on?`<circle cx="${x}" cy="${y}" r="17" fill="${c}" opacity=".25"/>`:''}<circle cx="${x}" cy="${y}" r="${on?10:8}" fill="${c}" stroke="#fff" stroke-width="2.5"/></g>`});
+ $('map').innerHTML=s;$('map').querySelectorAll('.pin').forEach(p=>p.onclick=()=>select(p.dataset.id))}
+function rows(){const f=$('fRisk').value;$('alertRows').innerHTML=A.filter(a=>f==='all'||a.band===f).sort((a,b)=>b.score-a.score).map(a=>`<tr class="click ${a.id===sel?'sel':''} ${a.fresh?'new':''}" data-id="${a.id}"><td><span class="pill ${a.band}">${a.score} · ${BANDN[a.band]}</span></td><td><b>${esc(a.vil)}</b><br><span class="small muted">Khata ${esc(a.khata)} · Plot ${esc(a.plot)} · ${TAH[a.tah].n}</span></td><td>${esc(a.owner)}</td><td>${esc(a.what)}<br><span class="small muted">${esc(a.stage)}</span></td><td>${fmt(a.det)}</td><td>${a.stage==='Order passed'?'<span class="small muted">order passed</span>':fmt(a.notice)+` <span class="small muted">(${daysLeft(a)} d)</span>`}</td><td><span class="pill ${a.status.includes('object')||a.status.includes('Objection')?'hi':a.status==='Verified OK'?'lo':'bl'}">${esc(a.status)}</span></td></tr>`).join('');
+ $('alertRows').querySelectorAll('tr').forEach(r=>r.onclick=()=>select(r.dataset.id))}
+function detail(){const a=byId(sel);if(!a)return;cur=a;
+ $('detail').innerHTML=`<div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(a.vil)} · Plot ${esc(a.plot)}</h2><div class="small muted">${a.id} · Khata ${esc(a.khata)} · ${TAH[a.tah].n} Tahasil</div></div><span class="pill ${a.band}" style="font-size:15px">Risk ${a.score} / 100</span></div>
+ <div class="diff" style="margin:12px 0"><div class="h">Field</div><div class="h">Yesterday</div><div class="h">Today</div><div>${esc(a.field)}</div><div>${esc(a.before)}</div><div class="chg">${esc(a.after)}</div><div>Applicant</div><div>–</div><div>${esc(a.applicant)}</div><div style="border:0">Stage</div><div style="border:0">–</div><div style="border:0">${esc(a.stage)}</div></div>
+ <h3>Why this score</h3><ul class="reasons small" style="margin:0 0 10px;padding-left:18px">${a.r.map(r=>`<li>${RULES[r][0]} <b style="color:${RULES[r][1]<0?'var(--ok)':'var(--red)'}">${RULES[r][1]>0?'+':''}${RULES[r][1]}</b></li>`).join('')}<li class="muted">Base for any change +15</li></ul>
+ <div class="row"><button class="btn p" id="dCall">📞 Call owner in Odia</button><button class="btn" id="dObj">Draft objection</button><button class="btn" id="dOk">Mark verified</button></div>
+ <p class="small muted" style="margin:10px 0 0">The Tahasildar decides every case. BhuRakshak only alerts and explains.</p>`;
+ $('dCall').onclick=()=>{location.hash='ivr'};$('dObj').onclick=()=>{location.hash='objection'};$('dOk').onclick=()=>{a.status='Verified OK';renderAll();toast('Marked as verified. Logged with your name and time.')}}
+function select(id){sel=id;cur=byId(id)||cur;renderCenter();renderIvr();renderObjection()}
+window.BR={sel:select};
+function renderCenter(){kpis();map();rows();detail()}
+$('fRisk').onchange=renderCenter;
+$('syncBtn').onclick=()=>{const b=$('syncBtn');if(!QUEUE.length){toast('No new changes tonight. All watched plots match yesterday.');return}
+ b.disabled=true;b.textContent='Comparing 18,420 watched plots…';
+ setTimeout(()=>{const n=QUEUE.splice(0,3).map(q=>mk(Object.assign(q,{det:TODAY})));n.forEach(x=>x.fresh=true);A=n.concat(A);sel=n.sort((x,y)=>y.score-x.score)[0].id;renderAll();b.disabled=false;b.textContent='▶ Run tonight\'s record sync';
+  toast(`<b>Sync done.</b> ${n.length} changes found, ${n.filter(x=>x.band==='hi').length} high risk. Odia calls queued.`);setTimeout(()=>{A.forEach(x=>x.fresh=false)},1800)},1200)};
+// ---------- landowner
+$('oTah').innerHTML=Object.entries(TAH).map(([k,t])=>`<option value="${k}" ${k==='khd'?'selected':''}>${t.n}</option>`).join('');
+let MY=[{vil:'Gangapada',khata:'212',plot:'1147',tah:'khd',area:'0.780 acre · Sarada',alert:A[0].id},{vil:'Gangapada',khata:'212',plot:'1150',tah:'khd',area:'0.310 acre · Gharabari',alert:null}];
+function renderOwner(){$('myPlots').innerHTML=MY.map(p=>{const a=p.alert&&byId(p.alert);return `<div class="land"><div class="ic" style="background:${a?'var(--red2)':'var(--ok2)'}">${a?'⚠️':'🛡️'}</div><div style="flex:1"><b>${esc(p.vil)} · Khata ${esc(p.khata)} · Plot ${esc(p.plot)}</b><div class="small muted">${TAH[p.tah].n} Tahasil · ${esc(p.area)}</div>
+ ${a?`<div class="small" style="margin-top:6px;color:var(--red)"><b>Change found ${fmt(a.det)}:</b> ${esc(a.what)}, applicant ${esc(a.applicant)}. You have <b>${daysLeft(a)} days</b> to object.</div><div class="row" style="margin-top:8px"><a class="btn r" href="#objection" onclick="BR.sel('${a.id}')">Object now</a><a class="btn" href="#ivr" onclick="BR.sel('${a.id}')">Hear the call</a></div>`:`<div class="small" style="margin-top:6px;color:var(--ok)">No change since you registered. Checked every night.</div>`}</div></div>`}).join('')}
+$('addPlot').onclick=()=>{const v={vil:$('oVil').value.trim()||'—',khata:$('oKhata').value.trim()||'—',plot:$('oPlot').value.trim()||'—',tah:$('oTah').value};
+ if(MY.some(p=>p.khata===v.khata&&p.plot===v.plot&&p.vil===v.vil)){$('addMsg').textContent='This plot is already being watched.';return}
+ MY.push(Object.assign(v,{area:'details fetched from the ROR',alert:null}));$('ownerName').textContent=$('oName').value;renderOwner();$('addMsg').textContent='Watching. A confirmation SMS has been sent.'};
+// ---------- IVR
+const LINES=[
+ ['sys','ନମସ୍କାର। ଏହା ଭୂରକ୍ଷକ ଜମି ସୁରକ୍ଷା ସତର୍କତା।','Hello. This is a BhuRakshak land protection alert.'],
+ ['sys','ଆପଣଙ୍କ ଜମି ରେକର୍ଡରେ ପରିବର୍ତ୍ତନ ପାଇଁ ଆବେଦନ ହୋଇଛି।','An application has been made to change your land record.'],
+ ['sys','ମୌଜା {vil}, ଖାତା {khata}, ପ୍ଲଟ {plot}।','Village {vil}, Khata {khata}, Plot {plot}.'],
+ ['sys','ଏହା ଆପଣ ଜାଣନ୍ତି କି? ହଁ ପାଇଁ ୧, ଆପତ୍ତି ପାଇଁ ୨, ପୁଣି ଶୁଣିବାକୁ ୯ ଦବାନ୍ତୁ।','Do you know about this? Press 1 for yes, 2 to object, 9 to hear again.']];
+let callState=0;
+const fill=s=>s.replace('{vil}',cur.vil).replace('{khata}',cur.khata).replace('{plot}',cur.plot);
+function renderIvr(){$('script').innerHTML=LINES.map(l=>`<li style="margin:6px 0"><span class="od">${fill(l[1])}</span><br><span class="muted">${fill(l[2])}</span></li>`).join('')+`<li style="margin:6px 0">Press 2 → <span class="od">ଆପଣଙ୍କ ଆପତ୍ତି ଗ୍ରହଣ ହେଲା।</span> <span class="muted">Your objection is recorded. A volunteer will call you.</span></li>`;
+ const a=cur;let body=`<div class="who"><small>Incoming call · BhuRakshak</small><b>1800-XXX-XXXX</b><small>${esc(a.owner)} · ${esc(a.vil)}</small></div>`;
+ if(callState===0)body+=`<div style="margin:auto;text-align:center;color:#9FC1AE">Press “Place the alert call”</div>`;
+ else{LINES.slice(0,Math.min(callState,4)).forEach(l=>body+=`<div class="bubble"><span class="od">${fill(l[1])}</span><small>${fill(l[2])}</small></div>`);
+  if(a.ivr==='1')body+=`<div class="bubble me">1 · I know about it</div><div class="bubble">ଧନ୍ୟବାଦ। <small>Thank you. Marked as known to the owner.</small></div>`;
+  if(a.ivr==='2')body+=`<div class="bubble me">2 · I object</div><div class="bubble"><span class="od">ଆପଣଙ୍କ ଆପତ୍ତି ଗ୍ରହଣ ହେଲା।</span><small>Your objection is recorded. A volunteer will call you.</small></div>`}
+ body+=`<div class="keys">${[1,2,3,4,5,6,7,8,9,'*',0,'#'].map(k=>`<button data-k="${k}" class="${callState>=4&&!a.ivr&&(k===1||k===2||k===9)?'hl':''}">${k}</button>`).join('')}</div>`;
+ $('screen').innerHTML=body;$('screen').querySelectorAll('.keys button').forEach(b=>b.onclick=()=>press(String(b.dataset.k)))}
+function press(k){if(callState<4||cur.ivr)return;if(k==='9'){callState=1;play();return}if(k==='1'){cur.ivr='1';cur.status='Owner knows';}if(k==='2'){cur.ivr='2';cur.status='Owner objected';toast('Objection recorded. Draft ready in the Objection tab.')}renderAll()}
+function play(){renderIvr();if(callState<4){setTimeout(()=>{callState++;play()},900)}}
+$('callBtn').onclick=()=>{cur.ivr=null;callState=1;play()};
+$('smsBtn').onclick=()=>{const e=$('sms');e.style.display='block';e.innerHTML=`<div class="small muted">SMS · Odia</div><div class="od" style="margin:4px 0">ଭୂରକ୍ଷକ: ମୌଜା ${esc(cur.vil)}, ଖାତା ${esc(cur.khata)}, ପ୍ଲଟ ${esc(cur.plot)} ରେ ପରିବର୍ତ୍ତନ ଆବେଦନ। ଆପତ୍ତି ଶେଷ ତାରିଖ ${fmt(cur.notice)}। ସାହାଯ୍ୟ: 15100</div><div class="small muted">BhuRakshak: change applied for on Village ${esc(cur.vil)}, Khata ${esc(cur.khata)}, Plot ${esc(cur.plot)}. Last date to object ${fmt(cur.notice)}. Help: 15100. Ref ${cur.id}</div>`};
+// ---------- objection
+function renderObjection(){const a=cur,dl=daysLeft(a);
+ $('draft').innerHTML=`<h4>To,<br>The Tahasildar, ${TAH[a.tah].n}</h4><p><b>Subject:</b> Objection to the proposed change in the Record of Rights, Mouza ${esc(a.vil)}, Khata No. ${esc(a.khata)}, Plot No. ${esc(a.plot)}</p>
+ <p>Sir/Madam,</p><p>I, ${esc(a.owner.replace('Late ',''))}${a.owner.startsWith('Late')?' (legal heir)':''}, am the recorded holder of the above plot. I have learned that an application has been made by <b>${esc(a.applicant)}</b> to change the ${esc(a.field.toLowerCase())} of this plot from “${esc(a.before)}” to “${esc(a.after)}”.</p>
+ <p>I have not sold, gifted or otherwise transferred this land, and I did not consent to this change. ${a.r.includes('nodeed')?'No registered deed executed by me exists for this transfer. ':''}I request that the application be rejected, that I be heard before any order is passed, and that the record remain unchanged.</p>
+ <p>Enclosed: copy of ROR, identity proof${a.r.includes('elder')?', age proof':''}.</p><p>Date: ${fmt(TODAY)} 2026<br>Signature / thumb impression: ____________<br>Mobile: registered with BhuRakshak (ref ${a.id})</p>`;
+ const tot=a.win||15;const used=tot-dl;
+ $('deadline').innerHTML=a.stage==='Order passed'?`<p class="small" style="margin:0">An order is already passed for this change. The route now is an <b>appeal</b> before the higher revenue authority within the time allowed. Request a legal-aid volunteer below.</p>`:
+ `<div class="row" style="justify-content:space-between"><b style="font-size:26px;color:${dl<=5?'var(--red)':'var(--g)'}">${dl} days left</b><span class="small muted">notice ends ${fmt(a.notice)}</span></div><div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,used/tot*100)}%"></i></div><p class="small muted" style="margin:0">Detected ${fmt(a.det)}, ${a.ago===0?'the same day':a.ago+' day'+(a.ago>1?'s':'')+' after the case was filed'}. The notice period here is the demo value; it follows the actual mutation notice.</p>`;
+ const st=a.status;const steps=[['Change applied for at the Tahasil',1],['BhuRakshak detected it in the nightly sync',1],['Owner alerted by Odia call + SMS',st!=='Alerted'||a.ivr],['Owner objected',st==='Owner objected'||st==='Objection filed'],['Objection submitted at the Tahasil',st==='Objection filed'],['Hearing before the Tahasildar',0],['Record stays with the true owner',0]];
+ let now=false;$('timeline').innerHTML=steps.map(([t,d])=>{let c=d?'done':'';if(!d&&!now){c='now';now=true}return `<li class="${c}"><i></i>${t}</li>`}).join('')}
+$('markFiled').onclick=()=>{cur.status='Objection filed';renderAll();toast('Marked as submitted. Hearing date will be tracked.')};
+$('dlsaBtn').onclick=()=>{$('dlsaMsg').textContent=`Request sent to DLSA Khordha with ref ${cur.id}. A para-legal volunteer will call within 2 working days.`};
+// ---------- insights
+function renderInsights(){const hi=A.filter(a=>a.band==='hi').length,pend=A.filter(a=>a.stage==='Pending case').length;
+ const k=[[A.length,'changes found'],[hi,'high risk'],[pend,'caught before an order'],['< 1 day','median time to alert (demo)']];
+ $('ikpis').innerHTML=k.map(([v,l])=>`<div class="card kpi"><b style="color:var(--g)">${v}</b><small>${l}</small></div>`).join('');
+ const cnt={};A.forEach(a=>a.r.forEach(r=>{if(RULES[r][1]>0)cnt[r]=(cnt[r]||0)+1}));const mx=Math.max(...Object.values(cnt));
+ $('byReason').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([r,c])=>`<div class="hbar"><span class="small">${RULES[r][0]}</span><div class="bar"><i style="width:${c/mx*100}%;background:var(--red)"></i></div><b>${c}</b></div>`).join('');
+ const t={};A.forEach(a=>{t[a.tah]=t[a.tah]||{n:0,h:0};t[a.tah].n++;if(a.band==='hi')t[a.tah].h++});const m2=Math.max(...Object.values(t).map(x=>x.n));
+ $('byTah').innerHTML=Object.entries(t).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div class="hbar"><span class="small">${TAH[k].n}</span><div class="bar"><i style="width:${v.n/m2*100}%;background:var(--g2)"></i></div><b>${v.n}</b></div>`).join('')+`<p class="small muted">Repeat applicant flagged: <b>Kalinga Realcon (P) Ltd</b> appears on ${A.filter(a=>a.applicant.includes('Kalinga Realcon')).length} changes this week.</p>`}
+function renderAll(){renderCenter();renderOwner();renderIvr();renderObjection();renderInsights()}
+// ---------- nav
+function show(){const v=(location.hash||'#home').slice(1);const ok=['home','center','owner','ivr','objection','insights'].includes(v)?v:'home';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));window.scrollTo(0,0)}
+window.addEventListener('hashchange',show);
+renderAll();show();
+})();
+</script>
+</body>
+</html>
