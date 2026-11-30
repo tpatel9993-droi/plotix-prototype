@@ -6,7 +6,7 @@
 **Live demo:** _add the GitHub Pages link here_  
 **Repo:** _add the GitHub repo link here_
 
-![BhuRakshak dashboard](screenshots/01-dashboard.jpg)
+![BhuRakshak dashboard](/01-dashboard.jpg)
 
 ## The problem
 Land mutation fraud and unauthorised changes to land records are among the most common causes of civil disputes in rural Odisha. Registered landowners (raiyats) get **no alert** when their record in Bhulekh is changed. By the time a farmer finds out about a fraudulent mutation, a costly court case is usually the only way back, and reversing it is slow and hard without a lawyer.
