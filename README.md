@@ -1,4 +1,4 @@
-# BhuRakshak Odisha (ଭୂରକ୍ଷକ) – Land mutation alerts
+# BhuRakshak Odisha – Land Mutation Surveillance & Pre-Dispute Alert System
 
 **SOA TechXpress 2026 · TX-LAW-02 · Law**
 *Land Mutation Surveillance and Pre-Dispute Alert System for Odisha's Rural Property Holders*
@@ -6,64 +6,62 @@
 **Live demo:** _add the GitHub Pages link here_  
 **Repo:** _add the GitHub repo link here_
 
-![BhuRakshak command center](screenshots/03-nightly-sync.jpg)
+![BhuRakshak dashboard](screenshots/01-dashboard.jpg)
 
 ## The problem
-In rural Odisha, land records can be changed (a *mutation*) without the recorded owner ever finding out. Landowners get no alert when their record in Bhulekh changes. By the time a farmer learns of a fraudulent mutation, often years later during a loan, a sale or a field visit, a costly court case is the only way back.
+Land mutation fraud and unauthorised changes to land records are among the most common causes of civil disputes in rural Odisha. Registered landowners (raiyats) get **no alert** when their record in Bhulekh is changed. By the time a farmer finds out about a fraudulent mutation, a costly court case is usually the only way back, and reversing it is slow and hard without a lawyer.
 
 - About **two in three civil cases** in India are about land and property (DAKSH).
 - More than **83%** of Odisha's people live in rural areas (Census 2011).
 - **93%** of Odisha's 48.7 lakh farm holdings are small or marginal (Agriculture Census 2015-16).
 
 ## What BhuRakshak does
-1. **Register a plot**: the owner, a family member or a CSC / PACS / Gram Panchayat volunteer adds the Khata and Plot numbers from the ROR (Khatiyan) and any phone number.
-2. **Watch every night**: the Record of Rights and new mutation cases for every watched plot are compared with the previous day's copy. Watching **pending mutation cases**, not only final records, means the owner hears about it **before an order is passed**.
-3. **Score the change** with explainable rules, each shown with its points:
-   | Rule | Points |
-   |---|---|
-   | No registered deed number in the mutation | +35 |
-   | Applicant is not a recorded co-sharer or heir | +15 |
-   | Land class (kisam) changed | +15 |
-   | Recorded owner is 70+ or lives away | +10 |
-   | Area reduced or plot split | +10 |
-   | Another change on the same Khata in 90 days | +10 |
-   | Case filed and listed within 7 days | +10 |
-   | Owner's phone not on the notice | +5 |
-   | Succession with death certificate, all heirs agree | −25 |
-   | Registered sale deed found and matches | −25 |
-
-   Base 15 for any change. **High ≥ 60 · Medium 35–59 · Low < 35.**
-4. **Call in Odia**: an IVR voice call any phone can take, plus an SMS. *Press 1 if you know about it, 2 to object, 9 to hear again.*
-5. **Object in time**: a filled objection draft to the Tahasildar, a countdown to the end of the notice period, the documents to carry, and a request button for free legal aid (DLSA, helpline **15100**).
-
-BhuRakshak is **decision support**: the Tahasildar decides every case, every score shows its reasons, and genuine changes (inheritance with documents, registered sales) score low.
+1. **Intercept** – every new mutation filing at the Sub-Registrar / Revenue Inspector stage is checked against the landholder's verified Record of Rights (RoR), anchored with a SHA-256 hash.
+2. **Audit with GIS + rules** – a Bhu-Naksha style cadastral viewer shows the plot, its neighbours and the disputed area; a risk index (0–100) is built from anomaly signals such as:
+   - Aadhaar e-sign / OTP absent or mismatched
+   - Same-day Power of Attorney or after-hours registration
+   - Circle-rate undervaluation against the IGR benchmark
+   - Boundary or polygon overlap with a neighbouring plot
+   - Living owner shown as deceased (fake heirship)
+   - Transfer of Scheduled Tribe land without permission (OSATIP)
+3. **Odia IVR alert** – the raiyat gets a voice call and SMS in Odia on any phone. **Key 1 freezes** the mutation, **Key 2 approves** a genuine transaction, **Key 9 repeats** the message.
+4. **Stay and object** – pressing 1 puts the case on hold for the objection window with a live countdown, and the **objection petition drafter** builds a petition to the Tahasildar in **English or Odia**, ready to download, copy or print.
 
 ## Screens
 | | |
 |---|---|
-| ![Overview](screenshots/01-overview.jpg) **Overview**: the problem, how it works, who it's for | ![Command center](screenshots/02-command-center.jpg) **Command center**: flagged plots on a map of Khordha's tahasils, record diff, risk reasons |
-| ![Alert list](screenshots/04-alert-list.jpg) **Alert list**: ranked by risk, notice deadline, status | ![Landowner](screenshots/05-landowner.jpg) **Landowner**: my plots, alert card, register a new plot |
-| ![Odia IVR](screenshots/06-odia-ivr-call.jpg) **Odia IVR call**: script with English meaning, keypad 1 / 2 / 9, SMS | ![Objection](screenshots/07-objection.jpg) **Objection**: draft petition, deadline, documents, legal aid, timeline |
-| ![Insights](screenshots/08-insights.jpg) **Insights**: why changes were flagged, by tahasil, repeat applicants, today vs BhuRakshak | ![Mobile](screenshots/09-landowner-mobile.jpg) **Works on a phone** |
+| ![IVR and stay](screenshots/02-ivr-alert-and-stay.jpg) **RoR guard + Odia IVR**: intercepted case, phone IVR with keys 1/2/9, stay countdown | ![GIS](screenshots/03-gis-risk-audit.jpg) **Bhu-Naksha GIS & risk audit**: cadastral map, disputed area, anomaly scoring |
+| ![Petition](screenshots/04-stay-petition.jpg) **Objection / stay petition** in English or Odia | ![RoR](screenshots/05-record-of-rights.jpg) **Record of Rights (Khatiyan)** view with hash |
+| ![Register](screenshots/06-citizen-registration.jpg) **Citizen portal**: register a holding with proof, or OTP login | ![Odia UI](screenshots/07-odia-interface.jpg) **Full Odia interface** with one click |
+| ![Mobile](screenshots/08-mobile.jpg) **Works on a phone** | |
+
+## Demo data
+4 registered raiyats in 4 districts and 16 intercepted mutation filings, for example:
+
+| Raiyat | District | Example cases |
+|---|---|---|
+| Ramesh Chandra Sahu | Balangir | Forged PoA sale (risk 94), illegal batwara, fake heirship, canal bund cut |
+| Sulochana Majhi | Balangir | Non-tribal transfer of ST land (risk 98), forged gift deed, migrant GPA fraud |
+| Bipin Bihari Swain | Cuttack | Double sale deed (risk 96), −52% undervaluation, Sabik-Hal mismatch, unprobated will |
+| Damodar Naik | Sambalpur | Hirakud command land sale (risk 92), boundary shift, fake adoption deed, KCC mortgage release |
 
 ## Try it
-1. **Command center** → press **▶ Run tonight's record sync**: three new changes appear, including a second transfer on the same Pahala plot by the same company (risk 90).
-2. Click any row or map pin to see what changed, the applicant, and why it scored that way.
-3. **Call owner in Odia** → **Place the alert call** → press **2** on the keypad. The case becomes *Owner objected*.
-4. **Objection** → the draft is filled in for that plot; **Mark as submitted** moves the timeline on.
-5. **Landowner** → register another plot; the first plot shows the live alert.
-
-URL shortcuts: `#center`, `#owner`, `#ivr`, `#objection`, `#insights`.
+1. Pick a raiyat, then a flagged case.
+2. Press **Play Odia Alert** to hear the IVR (uses the browser's voice; Odia voice depends on the device), or upload / record a real voice clip for the case.
+3. Press **Key 1 · Freeze**: the case is stayed, the KPIs update and the countdown starts. **Reset case** undoes it.
+4. Open **2. Bhu-Naksha GIS & Risk Audit** to see the disputed area and the scoring factors.
+5. Open **3. Stay Petition**, switch between English and Odia, then **Download**, **Copy** or **Print**.
+6. Use **Citizen Login / Register RoR** to enrol your own plot; it gets a simulated test alert.
 
 ## Tech
-Single-file web app (`index.html`): HTML, CSS and plain JavaScript, **no libraries, no build step, works offline**. The map is a hand-drawn SVG schematic of Khordha district's tahasils (not to scale).
+Single-file web app (`index.html`): HTML + JavaScript, **Tailwind CSS**, Font Awesome icons and Google Fonts (Inter, Plus Jakarta Sans, JetBrains Mono, **Noto Sans Oriya**) loaded from CDNs. Voice uses the browser's Web Speech API with Web Audio chimes; custom clips use the MediaRecorder API. No backend; all data is simulated in the page.
 
-Planned production stack: Next.js PWA for the command center, Supabase (PostgreSQL, Auth) for watched plots and alerts, a nightly job that reads Bhulekh RoR and mutation case data (with the Revenue & Disaster Management Department's permission, or through officials' access), Exotel / Twilio IVR with recorded Odia prompts, SMS gateway (DLT-registered templates), and DLSA referral by API or email.
+Planned production stack: change-data-capture from Bhulekh / LRMS and Sub-Registrar data (with Revenue Department permission), Bhu-Naksha map layers, a rule + ML risk engine, an IVR provider with recorded Odia prompts, DLT-registered SMS, Aadhaar e-Sign, and e-filing of objections.
 
-## Not built yet (planned)
-Live Bhulekh connection, real IVR and SMS sending, login for officials, e-filing of objections, hearing-date tracking from the Tahasil, and a review of the Odia script by a native speaker.
+## Notes
+- All names, plots, case numbers and documents are simulated.
+- Legal references in the demo (mutation rules, objection window, form numbers) should be checked against the current Odisha rules before a real pilot.
+- BhuRakshak is decision support: the Tahasildar decides every mutation.
 
 ## Team Plotix (ITER, SOA)
-Tirth Patel (Leader) · Anushka (Presenter) · _add other members_
-
-*All plots, owners, applicants and changes in the demo are simulated. Notice periods shown are demo values; the real period follows the mutation notice issued by the Tahasil. Odia text is a draft for review.*
+Tirth Patel · Anushka Behera · Rajnandini Choubey · Ayush Kumar · Lucky Bharti
