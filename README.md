@@ -3,8 +3,9 @@
 **SOA TechXpress 2026 · TX-LAW-02 · Law**
 *Land Mutation Surveillance and Pre-Dispute Alert System for Odisha's Rural Property Holders*
 
-**Live demo:** _add the GitHub Pages link here_  
-**Repo:** _add the GitHub repo link here_
+**Live demo:** _https://tpatel9993-droi.github.io/plotix-prototype/_  
+**Repo:** _https://github.com/tpatel9993-droi/plotix-prototype_
+**Youtube Explainer Video!:** _https://youtu.be/oTSyn-bAx8Y_
 
 ![BhuRakshak dashboard](/01-dashboard.jpg)
 
