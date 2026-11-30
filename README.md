@@ -30,10 +30,10 @@ Land mutation fraud and unauthorised changes to land records are among the most 
 ## Screens
 | | |
 |---|---|
-| ![IVR and stay](screenshots/02-ivr-alert-and-stay.jpg) **RoR guard + Odia IVR**: intercepted case, phone IVR with keys 1/2/9, stay countdown | ![GIS](screenshots/03-gis-risk-audit.jpg) **Bhu-Naksha GIS & risk audit**: cadastral map, disputed area, anomaly scoring |
-| ![Petition](screenshots/04-stay-petition.jpg) **Objection / stay petition** in English or Odia | ![RoR](screenshots/05-record-of-rights.jpg) **Record of Rights (Khatiyan)** view with hash |
-| ![Register](screenshots/06-citizen-registration.jpg) **Citizen portal**: register a holding with proof, or OTP login | ![Odia UI](screenshots/07-odia-interface.jpg) **Full Odia interface** with one click |
-| ![Mobile](screenshots/08-mobile.jpg) **Works on a phone** | |
+| ![IVR and stay](/02-ivr-alert-and-stay.jpg) **RoR guard + Odia IVR**: intercepted case, phone IVR with keys 1/2/9, stay countdown | ![GIS](/03-gis-risk-audit.jpg) **Bhu-Naksha GIS & risk audit**: cadastral map, disputed area, anomaly scoring |
+| ![Petition](/04-stay-petition.jpg) **Objection / stay petition** in English or Odia | ![RoR](/05-record-of-rights.jpg) **Record of Rights (Khatiyan)** view with hash |
+| ![Register](/06-citizen-registration.jpg) **Citizen portal**: register a holding with proof, or OTP login | ![Odia UI](/07-odia-interface.jpg) **Full Odia interface** with one click |
+| ![Mobile](/08-mobile.jpg) **Works on a phone** | |
 
 ## Demo data
 4 registered raiyats in 4 districts and 16 intercepted mutation filings, for example:
